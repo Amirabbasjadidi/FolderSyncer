@@ -361,6 +361,18 @@ def setup_styles(root):
     st.map('Vertical.TScrollbar', background=[('active', C['border_hi'])])
 
 
+def app_icon():
+    from PIL import Image, ImageDraw
+    img = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((2, 2, 62, 62), 14, fill=C['accent'])
+    d.arc((14, 14, 50, 50), 200, 340, fill=C['on_accent'], width=6)
+    d.arc((14, 14, 50, 50), 20, 160, fill=C['on_accent'], width=6)
+    d.polygon([(46, 14), (54, 28), (40, 28)], fill=C['on_accent'])
+    d.polygon([(18, 50), (10, 36), (24, 36)], fill=C['on_accent'])
+    return img
+
+
 def label(parent, text='', fg='fg', font=F_BODY, bg=None, **kw):
     kw.setdefault('anchor', 'w')
     return tk.Label(parent, text=text, fg=C[fg], bg=bg or parent['bg'], font=font, justify='left', **kw)
@@ -457,6 +469,10 @@ class SyncApp:
         self.root.geometry("820x600")
         self.root.minsize(680, 420)
         setup_styles(root)
+        with contextlib.suppress(Exception):  # window/taskbar icon instead of the Tk feather
+            from PIL import ImageTk
+            self._icon = ImageTk.PhotoImage(app_icon())
+            root.iconphoto(True, self._icon)
 
         self.settings = load_settings()
         self.jobs = self.settings['jobs']
@@ -786,16 +802,9 @@ class SyncApp:
     def create_tray_icon(self):
         try:
             import pystray
-            from PIL import Image, ImageDraw
         except ImportError:
             return
-        img = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
-        d = ImageDraw.Draw(img)
-        d.rounded_rectangle((2, 2, 62, 62), 14, fill=C['accent'])
-        d.arc((14, 14, 50, 50), 200, 340, fill=C['on_accent'], width=6)
-        d.arc((14, 14, 50, 50), 20, 160, fill=C['on_accent'], width=6)
-        d.polygon([(46, 14), (54, 28), (40, 28)], fill=C['on_accent'])
-        d.polygon([(18, 50), (10, 36), (24, 36)], fill=C['on_accent'])
+        img = app_icon()
         menu = pystray.Menu(
             pystray.MenuItem('Open', lambda: self.events.put(('show',)), default=True),
             pystray.MenuItem('Sync all now', lambda: self.events.put(('sync_all',))),
