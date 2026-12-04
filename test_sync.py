@@ -89,5 +89,22 @@ class SyncTests(unittest.TestCase):
         self.assertRaises(ValueError, normalize_time, '25:00')
 
 
+class UISmokeTests(unittest.TestCase):
+    def test_app_starts_with_and_without_jobs(self):
+        import tkinter as tk
+        import Sync
+        with tempfile.TemporaryDirectory() as tmp:
+            Sync.settings_file = os.path.join(tmp, 'settings.json')
+            for jobs in ([], [{'src': tmp, 'dst': os.path.join(tmp, 'out'), 'time': '7:05'}]):
+                Sync.save_settings({'jobs': jobs})
+                root = tk.Tk()
+                try:
+                    app = Sync.SyncApp(root, tray=False)
+                    root.update()
+                    self.assertEqual(len(app.cards), len(jobs))
+                finally:
+                    root.destroy()
+
+
 if __name__ == '__main__':
     unittest.main()

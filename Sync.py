@@ -362,7 +362,8 @@ def setup_styles(root):
 
 
 def label(parent, text='', fg='fg', font=F_BODY, bg=None, **kw):
-    return tk.Label(parent, text=text, fg=C[fg], bg=bg or parent['bg'], font=font, anchor='w', justify='left', **kw)
+    kw.setdefault('anchor', 'w')
+    return tk.Label(parent, text=text, fg=C[fg], bg=bg or parent['bg'], font=font, justify='left', **kw)
 
 
 class JobDialog(tk.Toplevel):
