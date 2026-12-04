@@ -4,12 +4,16 @@ FolderSyncer is a Windows-based application designed to synchronize two folders 
 
 ## Features
 
-- **Easy Setup**: Add new folder pairs to sync with a few clicks.
-- **Scheduled Syncing**: Set specific times to automatically synchronize your folders daily.
-- **Manual Sync**: Start synchronization manually at any time.
-- **Notification Management**: Enable or disable notifications for individual sync tasks or globally.
-- **Progress Tracking**: View the progress of ongoing syncs with real-time updates.
-- **System Tray Integration**: The app minimizes to the system tray, allowing it to run quietly in the background.
+- **Fast incremental sync**: Only new or changed files are copied (size + modified time); unchanged folders re-sync in milliseconds.
+- **Native Windows copy**: Uses `CopyFileExW` with parallel workers for many small files; supports long paths and network shares.
+- **Safe overwrites**: Changed files are written to a temp file first, so a cancelled or failed copy never corrupts the old version.
+- **Scheduled & manual sync**: Daily sync time per job, plus "Sync now" and "Sync all".
+- **Live progress**: Inline progress bar, copied size and transfer speed on every job card; cancel any time.
+- **Mirror mode (optional)**: Also delete files in the destination that no longer exist in the source.
+- **Status & log**: Last sync time and result per job, with a full log (`Open log`).
+- **Notifications**: Windows toast notifications, globally or per job. Errors are always reported.
+- **Start with Windows**: One checkbox; starts minimized to the tray.
+- **System tray**: Runs quietly in the background (Open / Sync all now / Exit).
 
 ## Installation
 
@@ -22,11 +26,13 @@ Once installed, you can launch FolderSyncer from the Start menu or by double-cli
 
 ## Usage
 
-1. **Add New Sync Schedule**: Click on the "Add New Schedule" button, select the folders you wish to sync, and set the time.
-2. **Manual Sync**: Click the "Sync Now" button to start syncing immediately.
-3. **Sync Status**: Click on the "Sync Status" button to view the progress of your sync tasks.
-4. **Toggle Notifications**: Use the "All Notifications" button to enable or disable notifications for all sync tasks.
-5. **System Tray**: FolderSyncer runs in the system tray. Right-click on the tray icon to show the main window or exit the application.
+1. **New job**: Click "New job", pick the source and destination folders, and optionally a daily time (HH:MM). Leave the time empty for manual-only jobs.
+2. **Sync now / Cancel**: Start or cancel a job from its card. "Sync all" runs every job.
+3. **Edit / Delete**: Change a job's settings or remove it (your files are never touched).
+4. **Settings**: Toggle notifications and "Start with Windows" at the bottom of the window.
+5. **System tray**: Closing the window keeps FolderSyncer running in the tray. Right-click the tray icon to exit.
+
+Run from source: `pip install -r requirements.txt` then `python Sync.py`. Tests: `python -m unittest test_sync`.
 
 ## License
 
